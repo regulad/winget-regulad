@@ -8,7 +8,7 @@ winget-regulad is a winget source, `Regulad.Winget.Source`, served from GitHub P
 - **Added with `--explicit`,** as Parker decided: winget searches it only when a command names it (`--source regulad`), so its copies of community packages never compete with the community source.
 - **Its packages come from their releases,** as Parker decided: each build takes the latest release of each repository in `packages.jsonc`, whose assets include the package's winget manifests. Nothing is committed back to this repository.
 - **Their dependencies are mirrored,** as Parker decided (Dependencies, below).
-- **It rebuilds on each push to `master`, once a day, and on `workflow_dispatch`** (`.github/workflows/build.yml`). Nothing on Jenkins runs on a timer, as Parker decided.
+- **It rebuilds on each push to `master`, once a day, and on `workflow_dispatch`** (`.github/workflows/build.yml`), which Jenkins starts on each release of a listed package (Rebuilding on a release, below). Nothing on Jenkins runs on a timer, as Parker decided.
 <!-- LTeX: rules-=EN_UNPAIRED_QUOTES -->
 - **Its license is MIT,** as winget-pkgs' is, as Parker decided: the manifests are data, not software.
 <!-- LTeX: rules#=EN_UNPAIRED_QUOTES --> `LICENSE` is GitHub's MIT text (`gh api licenses/mit`), with the year and Parker's name filled in.
@@ -60,6 +60,12 @@ winget takes a package's dependencies only from the source it found the package 
 - **The timestamp matters:** the certificates last about three days, and the timestamp keeps a package valid on clients after its certificate expires.
 - **The `keepalive` job** keeps GitHub from disabling the daily schedule, which it does to a public repository after 60 days without activity (`liskin/gh-workflow-keepalive`).
 - Runs queue rather than cancel each other (`concurrency`), so a burst of runs ends in one that builds from the latest state.
+
+## Rebuilding on a release
+
+- **Each listed repository has a `release` webhook** to Jenkins (`ci.regulad.xyz`), with Generic Webhook Trigger's token `winget-regulad`, signed with a secret. regulad/homelab manages the webhooks, the secret, and Jenkins, whose Generic Webhook Trigger whitelist refuses a delivery whose `X-Hub-Signature-256` doesn't verify. A repository added to `packages.jsonc` needs a webhook of its own, from homelab.
+- **The `Jenkinsfile` is the job,** as Parker and homelab agreed, rather than a job in regulad/jobs: the `regulad` organization folder builds it as `regulad/winget-regulad/master`. On a `released` delivery it dispatches `build.yml` on `master` with `regulad-jenkins-winget-regulad`, an installation token of the `regulad-jenkins` App limited to this repository. Its comments say why each of its conditions is there.
+- **The trigger is registered by master's builds** (`properties()`). It stays through the folder's rescans, which reset only a branch job's definition, and a branch job made again registers it in its first build.
 
 ## Pitfalls
 

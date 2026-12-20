@@ -3,7 +3,9 @@
 # (AGENTS.md, "Publishing").
 #
 # It runs on a push to master, once a day for the community packages' new
-# versions, and on workflow_dispatch, with no inputs.
+# versions, and on workflow_dispatch, with no inputs: by hand, or from the
+# Jenkinsfile, which Jenkins runs on each release of a repository in
+# packages.jsonc.
 #
 # Building, signing and publishing are separate jobs, as in Parker's release
 # workflows. Only `sign` reaches the signing account (the `id-token`

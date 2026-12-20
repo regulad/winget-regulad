@@ -2,6 +2,9 @@
 // "Packages"). Each release attaches its package's winget manifests (version,
 // installer and default locale), as fe-msi-kit's `winget` module writes them.
 // What they depend on beyond these comes from winget's community repository.
+// A release of each of these rebuilds the source, through a webhook on the
+// repository that regulad/homelab manages (the Jenkinsfile): a repository
+// added here needs one.
 {
   "repositories": [
     "regulad/Koala",

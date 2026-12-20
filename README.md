@@ -31,7 +31,7 @@ Installing one installs what it depends on first, from this source: the others h
 
 ## How it's built
 
-Each package's latest release carries its winget manifests. The workflow, `.github/workflows/build.yml`, takes those manifests and the newest community manifests of every package they depend on, builds the source from them as winget's own community source is built, signs it with Azure Artifact Signing, and publishes it to GitHub Pages. It runs on each push, once a day, and when started by hand, and publishes only when something changed. `AGENTS.md` says how each step works.
+Each package's latest release carries its winget manifests. The workflow, `.github/workflows/build.yml`, takes those manifests and the newest community manifests of every package they depend on, builds the source from them as winget's own community source is built, signs it with Azure Artifact Signing, and publishes it to GitHub Pages. It runs on each push, once a day, on each release of one of the packages, and when started by hand, and publishes only when something changed. `AGENTS.md` says how each step works.
 
 To build it locally, on Windows with the .NET 8 SDK and the Windows SDK:
 
