@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The source's package, source.msix and source2.msix, as winget-cli's own
+  pre-indexed test source declares it (src/AppInstallerCLIE2ETests/TestData/
+  Package/AppxManifest.xml at e83fda9), with this source's identity. The
+  builder sets Version at each build: winget takes a newer package only.
+
+  Name and Publisher are the source's identity, which winget records when a
+  machine adds the source: changing either means removing and adding the
+  source again on every machine (AGENTS.md, "Identity"). Publisher is the
+  subject of the certificate Azure Artifact Signing signs with, on the
+  `regulad` profile, byte for byte.
+-->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+         IgnorableNamespaces="uap uap3">
+
+  <Identity Name="Regulad.Winget.Source"
+            ProcessorArchitecture="neutral"
+            Publisher="CN=Parker Wahle, O=Parker Wahle, L=Livingston, S=nj, C=US"
+            Version="0.0.0.0" />
+
+  <Properties>
+    <DisplayName>winget-regulad</DisplayName>
+    <PublisherDisplayName>Regulad</PublisherDisplayName>
+    <Logo>Assets\AppPackageStoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.18287.0" />
+  </Dependencies>
+
+  <Applications>
+    <Application Id="SourceData">
+      <uap:VisualElements DisplayName="winget-regulad"
+                          Square150x150Logo="Assets\AppPackageStoreLogo.scale-150.png"
+                          Square44x44Logo="Assets\AppPackageStoreLogo.scale-100.png"
+                          Description="winget-regulad"
+                          BackgroundColor="#0078d7"
+                          AppListEntry="none" />
+      <Extensions>
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.winget.source"
+                             Id="IndexDB"
+                             DisplayName="WinGet Source"
+                             Description="WinGet Source"
+                             PublicFolder="Public">
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Resources>
+    <Resource Language="und" />
+  </Resources>
+
+</Package>

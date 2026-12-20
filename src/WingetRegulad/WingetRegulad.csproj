@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- winget-regulad's builder (Program.cs). It compiles winget-cli's
+       WinGetSourceCreator from its sources, which tools/fetch.ps1 fetches into
+       third_party/winget-cli at a pinned commit, on the published WinGetUtil of
+       the same winget-cli release. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>winget-regulad</AssemblyName>
+    <!-- WinGetSourceCreator's own target framework at that release. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- WinGetUtil is native Windows code, and makeappx the Windows SDK's. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- packages.lock.json pins every package by its hash; CI restores in
+         locked mode (.github/workflows/build.yml). -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinGetUtil (MIT), the release tools/fetch.ps1 takes WinGetSourceCreator
+         from: bump the two together. -->
+    <PackageReference Include="Microsoft.WindowsPackageManager.Utils" Version="1.30.320" />
+    <!-- As winget-cli's src/Directory.Packages.props pins it at that release,
+         for WinGetSourceCreator's SDKDetector, which finds makeappx. -->
+    <PackageReference Include="Microsoft.Msix.Utils" Version="2.1.1" />
+    <!-- WinGetUtilInterop.dll is built against YamlDotNet 16, but the package
+         declares 8.1.2, which it can't load: as winget-cli's
+         src/Directory.Packages.props pins it at that release. -->
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../../third_party/winget-cli/src/WinGetSourceCreator/**/*.cs" />
+  </ItemGroup>
+
+</Project>

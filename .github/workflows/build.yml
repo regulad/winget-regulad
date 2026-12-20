@@ -1,0 +1,163 @@
+# Builds the winget source and publishes it to GitHub Pages, at
+# https://regulad.github.io/winget-regulad, signed with Azure Artifact Signing
+# (AGENTS.md, "Publishing").
+#
+# It runs on a push to master, once a day for the community packages' new
+# versions, and on workflow_dispatch, with no inputs.
+#
+# Building, signing and publishing are separate jobs, as in Parker's release
+# workflows. Only `sign` reaches the signing account (the `id-token`
+# permission and the `release` environment's secrets), and it runs nothing but
+# GitHub's and Microsoft's actions and a signature check, so nothing built here
+# runs where it could get something signed. Only `deploy` can publish. Both
+# environments, `release` and `github-pages`, are regulad/homelab's, and admit
+# master alone.
+#
+# A run whose inputs (this commit and every manifest) are those the live source
+# was built from stops after `build`, which says so in its `changed` output.
+name: Build and publish
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time, and the next waits rather than cancels it: each run
+# builds from the latest state, so a burst of releases becomes one rebuild.
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.source.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # NuGet's downloads, keyed on the lock file, and what tools/fetch.ps1
+      # fetches, keyed on the pins it holds.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~\.nuget\packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/packages.lock.json') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party
+          key: third-party-${{ runner.os }}-${{ hashFiles('tools/fetch.ps1') }}
+      - name: Fetch
+        run: ./tools/fetch.ps1
+      - name: Builder
+        run: |
+          dotnet restore src/WingetRegulad --locked-mode
+          dotnet build src/WingetRegulad -c Release --no-restore
+      # The workflow's token is Komac's and the builder's for GitHub's API:
+      # they read public repositories only.
+      - name: Source
+        id: source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: dotnet run --project src/WingetRegulad -c Release --no-build -- build --site site --work work --live https://regulad.github.io/winget-regulad
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.source.outputs.changed == 'true'
+        with:
+          name: unsigned-source
+          path: site
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    name: Sign
+    needs: build
+    if: needs.build.outputs.changed == 'true' && github.ref == 'refs/heads/master'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-source
+          path: site
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # The action's defaults sign with SHA-256, the digest MakeAppx's block
+      # map uses too, and timestamp the signature. SignTool refuses an MSIX
+      # whose Publisher isn't the certificate's subject (0x8007000B).
+      - uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ secrets.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.ARTIFACT_SIGNING_PROFILE }}
+          files-folder: site
+          files-folder-filter: msix
+      # Valid and timestamped, both: the certificates last about three days,
+      # and the timestamp keeps the packages valid on clients after theirs
+      # expires.
+      - name: Check the signatures
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem site -Filter *.msix)
+          if ($files.Count -ne 2) { "expected source.msix and source2.msix, found $($files.Count) files"; exit 1 }
+          $bad = 0
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            $timestamped = $null -ne $s.TimeStamperCertificate
+            "$($f.Name): $($s.Status) ($($s.StatusMessage)) signer: $($s.SignerCertificate.Subject); timestamped: $timestamped"
+            if ($s.Status -ne 'Valid' -or -not $timestamped) { $bad++ }
+          }
+          exit $bad
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-source
+          path: site
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Publish
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-source
+          path: site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # GitHub disables a public repository's schedules after 60 days without
+  # activity in it, and this one rarely gets a commit. The action resets that
+  # through GitHub's API, without a commit.
+  keepalive:
+    name: Keep the schedule
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - uses: liskin/gh-workflow-keepalive@f72ff1a1336129f29bf0166c0fd0ca6cf1bcb38c # v1.2.1

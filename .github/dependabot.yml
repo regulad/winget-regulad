@@ -1,0 +1,11 @@
+# Dependabot keeps the workflows' actions, pinned by full SHA, current. The
+# builder's NuGet packages aren't here: WinGetUtil moves with the winget-cli
+# commit that tools/fetch.ps1 pins, so the two are bumped together, by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

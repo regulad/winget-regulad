@@ -1,0 +1,24 @@
+# Repository configuration, managed by the Settings app
+# (https://github.com/repository-settings/app). The shared defaults come from
+# regulad/.github; this file sets only what is this repository's own. Its
+# environments, `release` and `github-pages`, are regulad/homelab's, so none is
+# listed here: the Settings app would delete them.
+_extends: .github
+
+repository:
+  name: winget-regulad
+  description: A winget source of regulad's Windows packages, built from their releases, with the community packages they depend on
+  homepage: ""
+  private: false
+  # Topics: comma-and-space separated string, NOT a YAML list.
+  topics: winget, winget-source, windows, package-manager
+  default_branch: master
+
+# Labels this repository adds to the shared ones. `color` is a hex string
+# without the leading `#`.
+labels:
+  # Dependabot's, on its pull requests: its one ecosystem here is
+  # .github/dependabot.yml's GitHub Actions.
+  - name: github_actions
+    color: "000000"
+    description: Pull requests that update GitHub Actions code

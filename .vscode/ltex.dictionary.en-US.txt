@@ -1,0 +1,14 @@
+AppX
+AWDL
+ChronoTV
+Komac
+microsoft
+SignTool
+srtrelay-sync-frontend
+vMix
+winget
+winget-cli
+winget-pkgs
+winget-regulad
+WinGetSourceCreator
+WinGetUtil

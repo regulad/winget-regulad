@@ -1,0 +1,12 @@
+# What tools/fetch.ps1 fetches, and what the builder writes by default.
+/third_party/
+/work/
+/site/
+# .NET's build output.
+bin/
+obj/
+# Editor settings stay out, but for the project's words for LTeX+ and
+# Codebook, which the hooks read.
+/.vscode/*
+!/.vscode/ltex.dictionary.en-US.txt
+/.idea/

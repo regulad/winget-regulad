@@ -1,0 +1,13 @@
+// The repositories whose latest releases the source carries (AGENTS.md,
+// "Packages"). Each release attaches its package's winget manifests (version,
+// installer and default locale), as fe-msi-kit's `winget` module writes them.
+// What they depend on beyond these comes from winget's community repository.
+{
+  "repositories": [
+    "regulad/Koala",
+    "regulad/Warlock",
+    "regulad/ChronoTV",
+    "regulad/srtrelay-sync-frontend",
+    "regulad/30rock",
+  ],
+}

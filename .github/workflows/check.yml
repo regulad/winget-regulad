@@ -1,0 +1,72 @@
+# The hooks, and the builder compiled, on every push and pull request.
+# build.yml builds the source itself, from master only.
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hooks:
+    name: Hooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PRE_COMMIT_VERSION: 4.7.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The hooks' environments, which pre-commit builds from the revisions
+      # .pre-commit-config.yaml pins, and pip's downloads.
+      - name: Restore pre-commit
+        id: pre-commit
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/pre-commit
+            ~/.cache/pip
+          key: pre-commit-${{ runner.os }}-${{ env.PRE_COMMIT_VERSION }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: pre-commit
+        run: python -m pip install "pre-commit==$PRE_COMMIT_VERSION"
+      # LTeX+ and Codebook run with the settings regulad/dotfiles installs,
+      # which CI doesn't have.
+      - name: Hooks
+        env:
+          SKIP: ltex-plus,codebook
+        run: python -m pre_commit run --all-files --show-diff-on-failure
+      - name: Save pre-commit
+        if: github.ref == 'refs/heads/master' && steps.pre-commit.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/pre-commit
+            ~/.cache/pip
+          key: pre-commit-${{ runner.os }}-${{ env.PRE_COMMIT_VERSION }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+  builder:
+    name: Builder
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # As build.yml's.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~\.nuget\packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/packages.lock.json') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: third_party
+          key: third-party-${{ runner.os }}-${{ hashFiles('tools/fetch.ps1') }}
+      - name: Fetch
+        run: ./tools/fetch.ps1
+      - name: Build
+        run: |
+          dotnet restore src/WingetRegulad --locked-mode
+          dotnet build src/WingetRegulad -c Release --no-restore
