@@ -30,7 +30,7 @@
     <!-- WinGetUtilInterop.dll is built against YamlDotNet 16, but the package
          declares 8.1.2, which it can't load: as winget-cli's
          src/Directory.Packages.props pins it at that release. -->
-    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup>
