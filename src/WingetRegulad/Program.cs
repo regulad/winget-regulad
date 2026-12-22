@@ -5,7 +5,7 @@
 //   winget-regulad build [--site DIR] [--work DIR] [--live URL]
 //
 // It takes the winget manifests of the latest release of each repository in
-// packages.jsonc, and the newest manifests of every package they depend on
+// packages.jsonc, its local overrides and the newest remaining dependencies
 // from winget's community repository; merges each package's manifests with
 // WinGetUtil; and builds source.msix and source2.msix into --site with
 // winget-cli's WinGetSourceCreator, unsigned, unless the source at --live was
@@ -69,7 +69,8 @@ internal static class Program
         var packages = new SortedDictionary<string, (string Path, string Origin)>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<string>();
 
-        foreach (var repository in Repositories())
+        var (repositories, overrides) = ReadPackages();
+        foreach (var repository in repositories)
         {
             var release = await GetJson($"repos/{repository}/releases/latest");
             var tag = release.GetProperty("tag_name").GetString()!;
@@ -89,10 +90,23 @@ internal static class Program
             queue.Enqueue(id);
         }
 
+        // Load overrides before resolving dependencies. A package requested
+        // directly and as a dependency must get the same installer.
+        var mirrored = new List<string>();
+        foreach (var name in overrides)
+        {
+            var dir = Path.Combine("manifests", name);
+            var (id, manifest) = Merge(dir, merged);
+            if (!string.Equals(name, id, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"{dir} contains {id}, expected {name}");
+            packages.Add(id, (manifest, dir));
+            mirrored.Add($"{id} (modified locally, see packages.jsonc)");
+            queue.Enqueue(id);
+        }
+
         // The community repository as of one commit, so that every manifest
         // taken from it is of the same snapshot.
         var community = (await GetJson($"repos/{Community}/commits/master")).GetProperty("sha").GetString()!;
-        var mirrored = new List<string>();
         while (queue.Count > 0)
         {
             var id = queue.Dequeue();
@@ -145,12 +159,13 @@ internal static class Program
         Output("changed", "true");
     }
 
-    // packages.jsonc's repositories.
-    private static List<string> Repositories()
+    private static (List<string> Repositories, List<string> Overrides) ReadPackages()
     {
         var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
         using var document = JsonDocument.Parse(File.ReadAllText("packages.jsonc"), options);
-        return document.RootElement.GetProperty("repositories").EnumerateArray().Select(r => r.GetString()!).ToList();
+        List<string> Names(string key) =>
+            document.RootElement.GetProperty(key).EnumerateArray().Select(r => r.GetString()!).ToList();
+        return (Names("repositories"), Names("overrides"));
     }
 
     // WinGetUtil's own merge of a package's manifests into one `merged`
@@ -260,7 +275,8 @@ internal static class Program
     {
         var license = await Plain.GetStringAsync($"https://raw.githubusercontent.com/{Community}/{community}/LICENSE");
         var text = new StringBuilder()
-            .AppendLine($"The manifests of these packages come from {Community}, at {community}, under its license, below:")
+            .AppendLine($"These manifests come from {Community} under its license below.")
+            .AppendLine($"Unmodified copies are from {community}.")
             .AppendLine()
             .AppendJoin(Environment.NewLine, mirrored.Order(StringComparer.Ordinal))
             .AppendLine()

@@ -1,8 +1,10 @@
 AppX
 AWDL
 ChronoTV
+DistroAV
 Komac
 microsoft
+NDI
 SignTool
 srtrelay-sync-frontend
 vMix

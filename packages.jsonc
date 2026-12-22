@@ -1,7 +1,8 @@
 // The repositories whose latest releases the source carries (AGENTS.md,
 // "Packages"). Each release attaches its package's winget manifests (version,
 // installer and default locale), as fe-msi-kit's `winget` module writes them.
-// What they depend on beyond these comes from winget's community repository.
+// Other dependencies come from winget's community repository, except for
+// the local copies named in overrides below.
 // A release of each of these rebuilds the source, through a webhook on the
 // repository that regulad/homelab manages (the Jenkinsfile): a repository
 // added here needs one.
@@ -12,5 +13,13 @@
     "regulad/ChronoTV",
     "regulad/srtrelay-sync-frontend",
     "regulad/30rock",
+  ],
+  // Each entry names a directory under manifests/. Remove the override and
+  // switch clients back to winget when the community hash catches up.
+  "overrides": [
+    // microsoft/winget-pkgs@87a75bbd0101d13899cd4c7198703c17da16694f
+    // manifests/n/NDI/NDIRuntime/6.3.2.0, updated for the signed 6.4.0.2
+    // installer at the same URL, checked 2026-12-21.
+    "NDI.NDIRuntime",
   ],
 }

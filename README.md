@@ -26,12 +26,19 @@ winget upgrade --id Regulad.Koala --source regulad
 | `Regulad.ChronoTV` | [ChronoTV](https://github.com/regulad/ChronoTV): an OBS Studio plugin that stamps each frame with the time OBS rendered it |
 | `Regulad.srtrelay-sync-frontend` | [srtrelay-sync-frontend](https://github.com/regulad/srtrelay-sync-frontend): relays OBS machines' SRT streams to vMix, lined up by when their frames were rendered |
 | `Regulad.30rock` | [30rock](https://github.com/regulad/30rock): annotates vMix Replay's clips with the events of the Deadlock match they show |
+| `NDI.NDIRuntime` | [NDI Runtime](https://ndi.video/): shared libraries for applications such as DistroAV |
 
 Installing one installs what it depends on first, from this source: the others here, and copies of community packages such as OBS Studio and the Visual C++ runtime. winget takes a package's dependencies only from the source it found the package in.
 
 ## How it's built
 
-Each package's latest release carries its winget manifests. The workflow, `.github/workflows/build.yml`, takes those manifests and the newest community manifests of every package they depend on, builds the source from them as winget's own community source is built, signs it with Azure Artifact Signing, and publishes it to GitHub Pages. It runs on each push, once a day, on each release of one of the packages, and when started by hand, and publishes only when something changed. `AGENTS.md` says how each step works.
+The `overrides` list in `packages.jsonc` names community packages with a
+corrected copy in `manifests/`. The NDI 6 Runtime installer changed at the
+same URL. Its 6.4.0.2 manifest here updates the version and SHA-256 from
+[the community's 6.3.2.0 manifest](https://github.com/microsoft/winget-pkgs/tree/87a75bbd0101d13899cd4c7198703c17da16694f/manifests/n/NDI/NDIRuntime/6.3.2.0).
+This source serves the manifest. NDI serves the installer.
+
+Each listed project's latest release carries its winget manifests. The workflow, `.github/workflows/build.yml`, takes those manifests, the local overrides and the newest community manifests of the remaining dependencies, builds the source from them as winget's own community source is built, signs it with Azure Artifact Signing, and publishes it to GitHub Pages. It runs on each push, once a day, on each release of one of the packages, and when started by hand, and publishes only when something changed. `AGENTS.md` says how each step works.
 
 To build it locally, on Windows with the .NET 8 SDK and the Windows SDK:
 
@@ -47,6 +54,8 @@ That writes the source, unsigned, to `site/`.
 
 <!--AI_USAGE_DISCLOSED-->
 Anthropic's Claude Code using the model Claude Opus 5.5 was used to accelerate the iteration of this project.
+
+OpenAI Codex helped add the NDI Runtime manifest and support for local overrides.
 
 ## License
 
