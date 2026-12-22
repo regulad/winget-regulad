@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: FiniteSingularity.CompositeBlur
+PackageVersion: 1.6.1
+PackageLocale: en-US
+Publisher: FiniteSingularity
+PublisherUrl: https://f15y.com/
+PublisherSupportUrl: https://github.com/FiniteSingularity/obs-composite-blur/issues
+PackageName: Composite Blur plugin for OBS
+PackageUrl: https://github.com/FiniteSingularity/obs-composite-blur
+License: GPL-2.0
+LicenseUrl: https://github.com/FiniteSingularity/obs-composite-blur/blob/v1.6.1/LICENSE
+ShortDescription: Blur and pixelation filters for OBS Studio 33 and later.
+Tags:
+- blur
+- obs
+- obs-plugin
+- video
+ReleaseNotesUrl: https://github.com/FiniteSingularity/obs-composite-blur/releases/tag/v1.6.1
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -5,6 +5,7 @@ DistroAV
 Komac
 microsoft
 NDI
+pixelation
 SignTool
 srtrelay-sync-frontend
 vMix

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: FiniteSingularity.CompositeBlur
+PackageVersion: 1.6.1
+InstallerType: wix
+Scope: machine
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+UpgradeBehavior: install
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: OBSProject.OBSStudio
+    MinimumVersion: 33.0.0
+ProductCode: '{186038F5-DE78-439D-B727-1D9B43E3701F}'
+AppsAndFeaturesEntries:
+- DisplayName: Composite Blur plugin for OBS
+  Publisher: FiniteSingularity
+  ProductCode: '{186038F5-DE78-439D-B727-1D9B43E3701F}'
+  UpgradeCode: '{F1D07ECB-861F-44DF-8296-BFD98130D6A2}'
+ReleaseDate: 2026-10-24
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/FiniteSingularity/obs-composite-blur/releases/download/v1.6.1/obs-composite-blur-1.6.1-windows-x64.msi
+  InstallerSha256: 9FFB4D6E9AA02653F0BFBCEE2D6B99B8515A87EFC770B2BF23959EC13FD357A9
+ManifestType: installer
+ManifestVersion: 1.12.0

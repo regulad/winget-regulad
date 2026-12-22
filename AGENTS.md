@@ -1,13 +1,13 @@
 # Agent notes for winget-regulad
 
-winget-regulad is a winget source, `Regulad.Winget.Source`, served from GitHub Pages at `https://regulad.github.io/winget-regulad`. It carries the Windows packages of Parker's projects that `packages.jsonc` lists, and copies of the community packages they depend on. regulad/dotfiles adds it on Parker's machines and installs from it.
+winget-regulad is a winget source, `Regulad.Winget.Source`, served from GitHub Pages at `https://regulad.github.io/winget-regulad`. It carries the Windows packages of Parker's projects that `packages.jsonc` lists, copies of the community packages they depend on, and the local manifests it lists. regulad/dotfiles adds it on Parker's machines and installs from it.
 
 ## Scope and Parker's decisions
 
 - **A pre-indexed source** (`Microsoft.PreIndexed.Package`), as Parker chose over a REST source: static files, a signed `source.msix` and `source2.msix` with the index, beside the manifests. A REST source needs a server, since its search is a POST.
 - **Added with `--explicit`,** as Parker decided: winget searches it only when a command names it (`--source regulad`), so its copies of community packages never compete with the community source.
 - **Parker's packages come from their releases.** Each build takes the latest release of each repository in `packages.jsonc`, whose assets include the package's winget manifests. The builder commits nothing back to this repository.
-- **Local overrides** in `packages.jsonc` name directories under `manifests/`. Use one for a corrected community manifest such as NDI Runtime's. Record the upstream commit and change alongside the entry. Keep the package identifier and validate the installer hash.
+- **Local overrides** in `packages.jsonc` name directories under `manifests/`. Use one for a corrected community manifest such as NDI Runtime's, or for a third-party package that microsoft/winget-pkgs doesn't carry and whose installer registers with Windows, such as Composite Blur, as Parker decided. Record alongside the entry where the manifest came from and how its values were checked. Keep the package identifier and validate the installer hash.
 - **Their dependencies are mirrored,** as Parker decided (Dependencies, below).
 - **It rebuilds on each push to `master`, once a day, and on `workflow_dispatch`** (`.github/workflows/build.yml`), which Jenkins starts on each release of a listed package (Rebuilding on a release, below). Nothing on Jenkins runs on a timer, as Parker decided.
 <!-- LTeX: rules-=EN_UNPAIRED_QUOTES -->
