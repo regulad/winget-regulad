@@ -26,11 +26,5 @@
     // PowerShell's Get-FileHash, ProductCode and UpgradeCode from the MSI's
     // Property table, checked 2026-12-22.
     "FiniteSingularity.CompositeBlur",
-    // Not in winget-pkgs. The Inno Setup installer of exeldro/obs-shaderfilter's
-    // 2.6.1 release: SHA-256 from PowerShell's Get-FileHash, matching GitHub's
-    // asset digest, ProductCode from the uninstall key the installer wrote, and
-    // the minimum OBS from the 28.0.0 its release workflow builds against,
-    // checked 2026-12-23.
-    "exeldro.OBSShaderfilter",
   ],
 }
