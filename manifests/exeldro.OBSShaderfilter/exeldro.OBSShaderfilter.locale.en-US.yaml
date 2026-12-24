@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: exeldro.OBSShaderfilter
+PackageVersion: 2.6.1
+PackageLocale: en-US
+Publisher: Exeldro
+PublisherUrl: https://github.com/exeldro
+PublisherSupportUrl: https://github.com/exeldro/obs-shaderfilter/issues
+PackageName: OBS Shaderfilter
+PackageUrl: https://github.com/exeldro/obs-shaderfilter
+License: GPL-2.0
+LicenseUrl: https://github.com/exeldro/obs-shaderfilter/blob/2.6.1/LICENSE
+ShortDescription: A filter for OBS Studio that applies user-written shaders to sources.
+Tags:
+- obs
+- obs-plugin
+- shader
+- video
+ReleaseNotesUrl: https://github.com/exeldro/obs-shaderfilter/releases/tag/2.6.1
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
