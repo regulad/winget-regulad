@@ -6,6 +6,7 @@ Komac
 microsoft
 NDI
 pixelation
+Shaderfilter
 SignTool
 srtrelay-sync-frontend
 vMix
