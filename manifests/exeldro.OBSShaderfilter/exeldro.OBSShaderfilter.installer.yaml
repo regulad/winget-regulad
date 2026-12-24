@@ -13,10 +13,12 @@ Dependencies:
   PackageDependencies:
   - PackageIdentifier: OBSProject.OBSStudio
     MinimumVersion: 28.0.0
-ProductCode: '{D5D537B4-F191-4928-AB9E-3532E4EE627D}_is1'
+# The doubled closing brace is the installer's own: its AppId is written
+# `{{...}}`, and Inno Setup unescapes only the opening pair.
+ProductCode: '{D5D537B4-F191-4928-AB9E-3532E4EE627D}}_is1'
 AppsAndFeaturesEntries:
 - Publisher: Exeldro
-  ProductCode: '{D5D537B4-F191-4928-AB9E-3532E4EE627D}_is1'
+  ProductCode: '{D5D537B4-F191-4928-AB9E-3532E4EE627D}}_is1'
 ReleaseDate: 2026-10-24
 Installers:
 - Architecture: x64
