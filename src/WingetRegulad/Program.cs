@@ -5,7 +5,8 @@
 //   winget-regulad build [--site DIR] [--work DIR] [--live URL]
 //
 // It takes the winget manifests of the latest release of each repository in
-// packages.jsonc, its local overrides and the newest remaining dependencies
+// packages.jsonc (the newest, pre-releases included, where that file says so),
+// its local overrides and the newest remaining dependencies
 // from winget's community repository; merges each package's manifests with
 // WinGetUtil; and builds source.msix and source2.msix into --site with
 // winget-cli's WinGetSourceCreator, unsigned, unless the source at --live was
@@ -69,10 +70,12 @@ internal static class Program
         var packages = new SortedDictionary<string, (string Path, string Origin)>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<string>();
 
-        var (repositories, overrides) = ReadPackages();
+        var (repositories, prereleases, overrides) = ReadPackages();
         foreach (var repository in repositories)
         {
-            var release = await GetJson($"repos/{repository}/releases/latest");
+            var release = prereleases.Contains(repository)
+                ? await NewestRelease(repository)
+                : await GetJson($"repos/{repository}/releases/latest");
             var tag = release.GetProperty("tag_name").GetString()!;
             var dir = Directory.CreateDirectory(Path.Combine(raw, repository.Replace('/', '_'))).FullName;
             var count = 0;
@@ -159,13 +162,24 @@ internal static class Program
         Output("changed", "true");
     }
 
-    private static (List<string> Repositories, List<string> Overrides) ReadPackages()
+    private static (List<string> Repositories, List<string> Prereleases, List<string> Overrides) ReadPackages()
     {
         var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
         using var document = JsonDocument.Parse(File.ReadAllText("packages.jsonc"), options);
         List<string> Names(string key) =>
             document.RootElement.GetProperty(key).EnumerateArray().Select(r => r.GetString()!).ToList();
-        return (Names("repositories"), Names("overrides"));
+        return (Names("repositories"), Names("prereleases"), Names("overrides"));
+    }
+
+    // The newest published release, pre-releases included, which GitHub's
+    // releases/latest leaves out. GitHub lists releases newest first.
+    private static async Task<JsonElement> NewestRelease(string repository)
+    {
+        foreach (var release in (await GetJson($"repos/{repository}/releases")).EnumerateArray())
+        {
+            if (!release.GetProperty("draft").GetBoolean()) return release;
+        }
+        throw new InvalidOperationException($"{repository} has no published release");
     }
 
     // WinGetUtil's own merge of a package's manifests into one `merged`

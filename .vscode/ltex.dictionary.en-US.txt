@@ -1,5 +1,6 @@
 AppX
 AWDL
+beamdump
 ChronoTV
 DistroAV
 Komac

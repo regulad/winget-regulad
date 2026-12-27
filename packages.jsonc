@@ -13,6 +13,14 @@
     "regulad/ChronoTV",
     "regulad/srtrelay-sync-frontend",
     "regulad/30rock",
+    "regulad/beamdump",
+  ],
+  // Repositories above whose newest release is taken even if it is a
+  // pre-release. beamdump's stay pre-releases until pid.codes grants its USB
+  // IDs (pidcodes/pidcodes.github.com#1447). As Parker decided, this source
+  // serves it meanwhile, and it isn't submitted to microsoft/winget-pkgs.
+  "prereleases": [
+    "regulad/beamdump",
   ],
   // Each entry names a directory under manifests/.
   "overrides": [

@@ -7,6 +7,7 @@ winget-regulad is a winget source, `Regulad.Winget.Source`, served from GitHub P
 - **A pre-indexed source** (`Microsoft.PreIndexed.Package`), as Parker chose over a REST source: static files, a signed `source.msix` and `source2.msix` with the index, beside the manifests. A REST source needs a server, since its search is a POST.
 - **Added with `--explicit`,** as Parker decided: winget searches it only when a command names it (`--source regulad`), so its copies of community packages never compete with the community source.
 - **Parker's packages come from their releases.** Each build takes the latest release of each repository in `packages.jsonc`, whose assets include the package's winget manifests. The builder commits nothing back to this repository.
+- **A pre-release is served only for a repository listed under `prereleases`** in `packages.jsonc`, as Parker decided for beamdump, whose releases stay pre-releases until `pid.codes` grants its USB IDs. Such a package isn't submitted to microsoft/winget-pkgs. Jenkins starts a build only on a `released` delivery, so a new pre-release arrives with the daily build.
 - **Local overrides** in `packages.jsonc` name directories under `manifests/`. Use one for a corrected community manifest such as NDI Runtime's, or for a third-party package that microsoft/winget-pkgs doesn't carry and whose installer registers with Windows, such as Composite Blur, as Parker decided. Record alongside the entry where the manifest came from and how its values were checked. Keep the package identifier and validate the installer hash.
 - **Their dependencies are mirrored,** as Parker decided (Dependencies, below).
 - **It rebuilds on each push to `master`, once a day, and on `workflow_dispatch`** (`.github/workflows/build.yml`), which Jenkins starts on each release of a listed package (Rebuilding on a release, below). Nothing on Jenkins runs on a timer, as Parker decided.
@@ -29,7 +30,7 @@ winget-regulad is a winget source, `Regulad.Winget.Source`, served from GitHub P
 
 `winget-regulad build [--site DIR] [--work DIR] [--live URL]`, run from the repository's root after `tools/fetch.ps1`, with `GITHUB_TOKEN` in the environment (the README's commands):
 
-1. It downloads each listed repository's latest release's `.yaml` assets, its winget manifests.
+1. It downloads each listed repository's latest release's `.yaml` assets, its winget manifests. For one under `prereleases`, it takes the newest published release instead, since GitHub's `releases/latest` leaves pre-releases out.
 2. WinGetUtil's `CreateManifest` merges each package's manifests into one `merged` manifest, and validates it (`Merge`). Local overrides go through the same step before dependency resolution.
 3. The packages they depend on are mirrored (Dependencies, below).
 4. It hashes its inputs: this repository's commit and every merged manifest. When `--live`'s `inputs.sha256` matches, it stops there and says `changed=false` in GitHub Actions' step outputs.

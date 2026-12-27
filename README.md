@@ -26,6 +26,7 @@ winget upgrade --id Regulad.Koala --source regulad
 | `Regulad.ChronoTV` | [ChronoTV](https://github.com/regulad/ChronoTV): an OBS Studio plugin that stamps each frame with the time OBS rendered it |
 | `Regulad.srtrelay-sync-frontend` | [srtrelay-sync-frontend](https://github.com/regulad/srtrelay-sync-frontend): relays OBS machines' SRT streams to vMix, lined up by when their frames were rendered |
 | `Regulad.30rock` | [30rock](https://github.com/regulad/30rock): annotates vMix Replay's clips with the events of the Deadlock match they show |
+| `Regulad.beamdump` | [beamdump](https://github.com/regulad/beamdump): a playback device for Windows that plays nowhere (a pre-release) |
 | `NDI.NDIRuntime` | [NDI Runtime](https://ndi.video/): shared libraries for applications such as DistroAV |
 | `FiniteSingularity.CompositeBlur` | [Composite Blur](https://github.com/FiniteSingularity/obs-composite-blur): blur and pixelation filters for OBS Studio |
 | `exeldro.OBSShaderfilter` | [OBS Shaderfilter](https://github.com/exeldro/obs-shaderfilter): a filter for OBS Studio that applies user-written shaders to sources |
@@ -44,7 +45,7 @@ Composite Blur's manifest installs the MSI from its project's own release,
 and OBS Shaderfilter's the installer from its own.
 This source serves the manifests. Each publisher serves its installer.
 
-Each listed project's latest release carries its winget manifests. The workflow, `.github/workflows/build.yml`, takes those manifests, the local overrides and the newest community manifests of the remaining dependencies, builds the source from them as winget's own community source is built, signs it with Azure Artifact Signing, and publishes it to GitHub Pages. It runs on each push, once a day, on each release of one of the packages, and when started by hand, and publishes only when something changed. `AGENTS.md` says how each step works.
+Each listed project's latest release carries its winget manifests (for beamdump, its newest pre-release). The workflow, `.github/workflows/build.yml`, takes those manifests, the local overrides and the newest community manifests of the remaining dependencies, builds the source from them as winget's own community source is built, signs it with Azure Artifact Signing, and publishes it to GitHub Pages. It runs on each push, once a day, on each release of one of the packages, and when started by hand, and publishes only when something changed. `AGENTS.md` says how each step works.
 
 To build it locally, on Windows with the .NET 8 SDK and the Windows SDK:
 
