@@ -34,8 +34,10 @@ try {
     Note "install: exit $LASTEXITCODE"
     Get-Installed | Where-Object { $_ -notin $before } | ForEach-Object { Note "added: $_" }
 
-    # The package goes, and what it depends on stays.
-    & $winget uninstall --manifest C:\manifests --silent --disable-interactivity 2>&1 | Out-File C:\out\winget.txt -Append
+    # The package goes, and what it depends on stays. An install with no
+    # dependencies reads no source, so their agreements may still be unaccepted.
+    & $winget uninstall --manifest C:\manifests --silent --accept-source-agreements --disable-interactivity 2>&1 |
+        Out-File C:\out\winget.txt -Append
     Note "uninstall: exit $LASTEXITCODE"
     Get-Installed | Where-Object { $_ -notin $before } | ForEach-Object { Note "left: $_" }
 } catch {

@@ -24,7 +24,7 @@ winget upgrade --id Regulad.Koala --source regulad
 | `Regulad.Koala` | [Koala](https://github.com/regulad/Koala): an iPhone as a microphone for Windows, with no app on the iPhone |
 | `Regulad.Warlock` | [Warlock](https://github.com/regulad/Warlock): Apple Wireless Direct Link (AWDL) for Windows, on a USB Wi-Fi adapter |
 | `Regulad.ChronoTV` | [ChronoTV](https://github.com/regulad/ChronoTV): an OBS Studio plugin that stamps each frame with the time OBS rendered it |
-| `Regulad.srtrelay-sync-frontend` | [srtrelay-sync-frontend](https://github.com/regulad/srtrelay-sync-frontend): relays OBS machines' SRT streams to vMix, lined up by when their frames were rendered |
+| `Regulad.srtrelay-sync-frontend` | [srtrelay-sync-frontend](https://github.com/regulad/srtrelay-sync-frontend): relays SRT streams to vMix, lined up by their MISB ST 0604 timestamps |
 | `Regulad.30rock` | [30rock](https://github.com/regulad/30rock): annotates vMix Replay's clips with the events of the Deadlock match they show |
 | `Regulad.beamdump` | [beamdump](https://github.com/regulad/beamdump): a playback device for Windows that plays nowhere (a pre-release) |
 | `NDI.NDIRuntime` | [NDI Runtime](https://ndi.video/): shared libraries for applications such as DistroAV |
