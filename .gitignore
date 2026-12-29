@@ -1,4 +1,5 @@
-# What tools/fetch.ps1 fetches, and what the builder writes by default.
+# What tools/fetch.ps1 and test/sandbox/run.ps1 fetch, and what the builder
+# writes by default.
 /third_party/
 /work/
 /site/

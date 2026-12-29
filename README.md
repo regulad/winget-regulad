@@ -57,6 +57,16 @@ dotnet run --project src/WingetRegulad -c Release -- build
 
 That writes the source, unsigned, to `site/`.
 
+## Testing a manifest
+
+Before submitting a package's manifests to microsoft/winget-pkgs, install and uninstall it from them in a fresh Windows Sandbox, on an x86-64 Windows 11 host with PowerShell 7:
+
+```powershell
+pwsh test/sandbox/run.ps1 -Manifests <folder>
+```
+
+The sandbox runs out of sight. The script lists what installing added to Windows' installed programs, and what uninstalling left.
+
 ## LLM usage
 
 <!--AI_USAGE_DISCLOSED-->

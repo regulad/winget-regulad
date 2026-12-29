@@ -23,6 +23,7 @@ winget-regulad is a winget source, `Regulad.Winget.Source`, served from GitHub P
 - `src/WingetRegulad`: the builder, a .NET 8 console program (The builder, below).
 - `assets/AppxManifest.xml`: the source package's manifest (Identity, below).
 - `tools/fetch.ps1`: fetches the builder's pinned inputs that aren't NuGet packages into `third_party/`, which git ignores.
+- `test/sandbox/run.ps1`: installs a package from its manifests in a fresh Windows Sandbox and uninstalls it, before they're submitted to microsoft/winget-pkgs. It runs out of sight with ChronoTV's harness, at a commit it pins and fetches into `third_party/`; `quiet.ps1` and `guest.ps1` run in the sandbox.
 - `.github/workflows/build.yml` builds, signs and publishes the source; `check.yml` runs the hooks and compiles the builder.
 - `.pre-commit-config.yaml` and `git-conventional-commits.yaml` are srtrelay-sync-frontend's, with the license as the one file excluded.
 
